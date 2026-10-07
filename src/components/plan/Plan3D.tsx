@@ -1,5 +1,5 @@
 import { Canvas } from "@react-three/fiber";
-import { ContactShadows, Environment, Lightformer, OrbitControls, Text } from "@react-three/drei";
+import { ContactShadows, Environment, Lightformer, OrbitControls } from "@react-three/drei";
 import { useMemo } from "react";
 import type { FloorPlan, FurnitureType, Opening } from "@/lib/plan/types";
 
@@ -7,7 +7,16 @@ import type { FloorPlan, FurnitureType, Opening } from "@/lib/plan/types";
 function token(name: string, fallback: string) {
   if (typeof window === "undefined") return fallback;
   const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  return v || fallback;
+  if (!v) return fallback;
+  // three.js cannot parse oklch(); rasterise one pixel to get sRGB.
+  const c = document.createElement("canvas");
+  c.width = c.height = 1;
+  const ctx = c.getContext("2d");
+  if (!ctx) return fallback;
+  ctx.fillStyle = v;
+  ctx.fillRect(0, 0, 1, 1);
+  const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+  return `rgb(${r},${g},${b})`;
 }
 
 const FURN_H: Partial<Record<FurnitureType, number>> = {
@@ -75,9 +84,6 @@ function Scene({ plan, wallHeight, showRoof }: { plan: FloorPlan; wallHeight: nu
             <planeGeometry args={[r.w, r.h]} />
             <meshStandardMaterial color={colors[r.type]} roughness={0.9} />
           </mesh>
-          <Text position={[r.x + r.w / 2, 0.05, r.y + r.h / 2]} rotation-x={-Math.PI / 2} fontSize={Math.min(1.1, r.w / 8)} color="#2a2f3a" anchorX="center" anchorY="middle">
-            {r.name}
-          </Text>
           {r.furniture.map((f) => {
             const h = FURN_H[f.type] ?? 2;
             const col = f.type === "plant" ? "#6f8f5c" : f.type.includes("bed") || f.type === "sofa" ? "#c9bfae" : f.type === "car" ? "#5b6b80" : f.type === "rug" ? "#b9a48a" : colors.wood;
