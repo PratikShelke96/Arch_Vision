@@ -1,0 +1,141 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-blueprint: var(--blueprint);
+  --color-wall: var(--wall);
+}
+
+:root {
+  --radius: 0.375rem;
+  --background: oklch(0.975 0.006 85);
+  --foreground: oklch(0.22 0.015 255);
+  --card: oklch(0.993 0.003 85);
+  --card-foreground: oklch(0.22 0.015 255);
+  --popover: oklch(0.993 0.003 85);
+  --popover-foreground: oklch(0.22 0.015 255);
+  --primary: oklch(0.4 0.09 250);
+  --primary-foreground: oklch(0.98 0.005 85);
+  --secondary: oklch(0.935 0.01 85);
+  --secondary-foreground: oklch(0.26 0.02 255);
+  --muted: oklch(0.945 0.008 85);
+  --muted-foreground: oklch(0.5 0.015 255);
+  --accent: oklch(0.92 0.03 55);
+  --accent-foreground: oklch(0.4 0.1 45);
+  --destructive: oklch(0.56 0.2 27);
+  --destructive-foreground: oklch(0.98 0 0);
+  --success: oklch(0.55 0.12 155);
+  --warning: oklch(0.7 0.14 70);
+  --border: oklch(0.89 0.01 85);
+  --input: oklch(0.88 0.01 85);
+  --ring: oklch(0.4 0.09 250);
+  --blueprint: oklch(0.4 0.09 250);
+  --wall: oklch(0.24 0.012 255);
+  --chart-1: oklch(0.4 0.09 250);
+  --chart-2: oklch(0.62 0.13 45);
+  --chart-3: oklch(0.6 0.08 160);
+  --chart-4: oklch(0.72 0.11 85);
+  --chart-5: oklch(0.55 0.05 300);
+  --sidebar: oklch(0.21 0.015 255);
+  --sidebar-foreground: oklch(0.88 0.01 85);
+  --sidebar-primary: oklch(0.72 0.12 55);
+  --sidebar-primary-foreground: oklch(0.2 0.02 255);
+  --sidebar-accent: oklch(0.28 0.018 255);
+  --sidebar-accent-foreground: oklch(0.97 0.005 85);
+  --sidebar-border: oklch(0.3 0.015 255);
+  --sidebar-ring: oklch(0.72 0.12 55);
+
+  /* room fills used by 2D + 3D */
+  --room-living: oklch(0.95 0.03 85);
+  --room-dining: oklch(0.94 0.035 75);
+  --room-kitchen: oklch(0.93 0.04 55);
+  --room-bedroom: oklch(0.94 0.025 250);
+  --room-bathroom: oklch(0.93 0.035 210);
+  --room-parking: oklch(0.91 0.005 255);
+  --room-balcony: oklch(0.94 0.04 140);
+  --room-garden: oklch(0.9 0.07 140);
+  --room-pooja: oklch(0.93 0.06 80);
+  --room-office: oklch(0.94 0.02 300);
+  --room-study: oklch(0.94 0.02 300);
+  --room-utility: oklch(0.92 0.01 200);
+  --room-store: oklch(0.92 0.01 85);
+  --room-guest: oklch(0.94 0.025 270);
+  --room-stair: oklch(0.91 0.01 85);
+  --furniture: oklch(0.42 0.02 255);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+  }
+}
+
+@utility grid-paper {
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--blueprint) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--blueprint) 7%, transparent) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
+}
