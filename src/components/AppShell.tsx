@@ -1,7 +1,12 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
-  BarChart3, BookOpen, Compass, Database, FileText, FolderKanban, GitCompare, LayoutDashboard, LayoutGrid, Search, X,
-  Settings, Sparkles, Wand2,
+  Compass,
+  LayoutDashboard,
+  LayoutGrid,
+  Search,
+  Sparkles,
+  Wand2,
+  X,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { actions, useAllPlans, useStore } from "@/lib/store";
@@ -12,13 +17,6 @@ const NAV = [
   { to: "/planner", label: "Smart Planner", icon: Compass },
   { to: "/floor-plans", label: "Floor Plans", icon: LayoutGrid },
   { to: "/generator", label: "Generator", icon: Wand2 },
-  { to: "/compare", label: "Compare", icon: GitCompare },
-  { to: "/projects", label: "Projects", icon: FolderKanban },
-  { to: "/analytics", label: "Analytics", icon: BarChart3 },
-  { to: "/reports", label: "Reports", icon: FileText },
-  { to: "/dataset", label: "Dataset", icon: Database },
-  { to: "/settings", label: "Settings", icon: Settings },
-  { to: "/help", label: "Help", icon: BookOpen },
 ] as const;
 
 function GlobalSearch() {
@@ -65,8 +63,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const compareIds = useStore((s) => s.compare);
   const plans = useAllPlans();
   const navigate = useNavigate();
-  const comparePlans = compareIds.map((id) => plans.find((p) => p.id === id)).filter((plan) => plan !== undefined);
-  const showCompareTray = comparePlans.length > 0 && path !== "/compare";
+  const comparePlans = compareIds.map((id) => plans.find((p) => p.id === id));
+  const showCompareTray = compareIds.length > 0 && path !== "/compare";
   return (
     <div className="flex min-h-screen">
       <aside className="no-print sticky top-0 hidden h-screen w-60 shrink-0 flex-col bg-sidebar text-sidebar-foreground lg:flex">
@@ -107,26 +105,30 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Link>
           ))}
         </nav>
-        <main className={cn("flex-1 px-4 py-6 lg:px-8 lg:py-8", showCompareTray && "pb-32")}>{children}</main>
+        <main className={cn("flex-1 px-4 py-6 lg:px-8 lg:py-8", showCompareTray && "pb-40")}>{children}</main>
       </div>
       {showCompareTray && (
         <div className="no-print fixed inset-x-0 bottom-0 z-50 border-t bg-card/95 shadow-[0_-8px_30px_-18px_rgba(0,0,0,0.4)] backdrop-blur">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-3 lg:px-8">
             <div className="mr-auto min-w-32">
-              <div className="font-display text-sm font-semibold">Compare Plans <span className="font-mono text-primary">{comparePlans.length}/4</span></div>
-              <div className="text-xs text-muted-foreground">Select 2–4 plans to compare</div>
+              <div className="font-display text-sm font-semibold">Compare Plans <span className="font-mono text-primary">{compareIds.length} / 4 selected</span></div>
+              <div className="text-xs text-muted-foreground">{compareIds.length < 2 ? "Select at least 1 more plan to compare." : "Ready to compare your selected plans."}</div>
             </div>
-            <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto">
-              {comparePlans.map((plan) => (
-                <div key={plan.id} className="flex shrink-0 items-center gap-2 rounded-md border bg-background px-3 py-2">
-                  <span className="max-w-36 truncate text-sm">{plan.name}</span>
-                  <button aria-label={`Remove ${plan.name} from comparison`} onClick={() => actions.toggleCompare(plan.id)} className="rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"><X className="size-3.5" /></button>
-                </div>
-              ))}
+            <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto py-1">
+              {compareIds.map((id, index) => {
+                const plan = comparePlans[index];
+                const label = plan?.name ?? id;
+                return (
+                  <div key={id} className="flex shrink-0 items-center gap-2 rounded-md border bg-background px-3 py-2">
+                    <span className="max-w-36 truncate text-sm">{label}</span>
+                    <button aria-label={`Remove ${label} from comparison`} onClick={() => actions.removeCompare(id)} className="rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"><X className="size-3.5" /></button>
+                  </div>
+                );
+              })}
             </div>
             <button onClick={() => actions.clearCompare()} className="h-9 rounded-md border px-3 text-sm hover:bg-muted">Clear All</button>
-            <button onClick={() => navigate({ to: "/compare" })} className="h-9 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90">
-              Compare Now
+            <button disabled={compareIds.length < 2} onClick={() => navigate({ to: "/compare", search: { plans: compareIds.join(",") } })} className="h-9 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50">
+              Compare Selected
             </button>
           </div>
         </div>

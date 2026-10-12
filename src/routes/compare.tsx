@@ -1,16 +1,18 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { Box, Layers2, Trash2 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { Trash2 } from "lucide-react";
+import { useEffect, useMemo } from "react";
 import { Empty, PageHeader } from "@/components/AppShell";
-import { Plan3DView } from "@/components/plan/Plan3DView";
 import { PlanSvg } from "@/components/plan/PlanSvg";
 import { SourceBadge } from "@/components/plan/PlanCard";
-import { carpetArea, type FeatureKey, type FloorPlan } from "@/lib/plan/types";
+import { FEATURE_LABELS, carpetArea, type FeatureKey, type FloorPlan } from "@/lib/plan/types";
 import { actions, useAllPlans, useStore } from "@/lib/store";
 import { seo } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/compare")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    plans: typeof search.plans === "string" ? search.plans : undefined,
+  }),
   head: () => seo("Compare Plans", "Compare floor plan layouts, area, room counts, and features side by side."),
   component: Compare,
 });
@@ -59,19 +61,43 @@ function cellText(value: string | number | boolean | null, row: CompareRow) {
   return String(value).replace(/^\w/, (c) => c.toUpperCase());
 }
 
+function parsePlanIds(value: string | undefined, fallback: string[]) {
+  if (value === undefined) return fallback;
+  return [...new Set(value.split(",").map((id) => id.trim()).filter(Boolean))].slice(0, 4);
+}
+
 function Compare() {
   const plans = useAllPlans();
-  const selectedIds = useStore((s) => s.compare);
+  const storedIds = useStore((s) => s.compare);
+  const search = Route.useSearch();
+  const navigate = useNavigate();
+  const selectedIds = useMemo(() => parsePlanIds(search.plans, storedIds), [search.plans, storedIds]);
   const selected = useMemo(() => selectedIds.map((id) => plans.find((plan) => plan.id === id)).filter((plan) => plan !== undefined), [selectedIds, plans]);
-  const [viewById, setViewById] = useState<Record<string, "2d" | "3d">>({});
+  const missingIds = selectedIds.filter((id) => !plans.some((plan) => plan.id === id));
+
+  useEffect(() => {
+    if (search.plans !== undefined && selectedIds.join(",") !== storedIds.join(",")) {
+      actions.setCompare(selectedIds);
+    }
+  }, [search.plans, selectedIds, storedIds]);
+
+  const removePlan = (id: string) => {
+    const nextIds = selectedIds.filter((selectedId) => selectedId !== id);
+    void navigate({
+      to: "/compare",
+      search: { plans: nextIds.length ? nextIds.join(",") : undefined },
+      replace: true,
+    });
+  };
 
   if (selected.length === 0) {
     return (
       <div className="mx-auto max-w-7xl">
-        <PageHeader title="Compare Floor Plans" subtitle="Compare your selected floor plans side by side." />
-        <Empty title="No plans selected">
-          Select up to 4 floor plans to compare.
+        <PageHeader title="Compare Floor Plans" subtitle="Compare your selected floor plans side by side." actions={<Link to="/floor-plans" className="inline-flex h-9 items-center rounded-md border bg-card px-3 text-sm hover:bg-muted">← Back to Floor Plans</Link>} />
+        <Empty title={missingIds.length ? "No selected plans are available" : "No plans selected"}>
+          {missingIds.length ? `Selected plans are unavailable: ${missingIds.join(", ")}.` : "Select at least 2 floor plans to compare."}
           <div className="mt-4"><Link to="/floor-plans" className="inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm text-primary-foreground">Browse Floor Plans</Link></div>
+          {missingIds.length > 0 && <div className="mt-3 flex flex-wrap justify-center gap-2">{missingIds.map((id) => <button key={id} onClick={() => removePlan(id)} className="rounded border px-2 py-1 text-xs hover:bg-muted">Remove {id}</button>)}</div>}
         </Empty>
       </div>
     );
@@ -83,38 +109,46 @@ function Compare() {
         title="Compare Floor Plans"
         subtitle="Compare your selected floor plans side by side."
         actions={<>
-          <span className="inline-flex h-9 items-center rounded-md border bg-card px-3 text-sm text-muted-foreground">{selected.length} of 4 selected</span>
-          <button onClick={() => actions.clearCompare()} className="inline-flex h-9 items-center gap-2 rounded-md border bg-card px-3 text-sm hover:bg-muted"><Trash2 className="size-4" /> Clear all</button>
+          <span className="inline-flex h-9 items-center rounded-md border bg-card px-3 text-sm text-muted-foreground">{selectedIds.length} of 4 selected</span>
+          <Link to="/floor-plans" className="inline-flex h-9 items-center rounded-md border bg-card px-3 text-sm hover:bg-muted">← Back to Floor Plans</Link>
+          {selected.length < 4 && <Link to="/floor-plans" className="inline-flex h-9 items-center rounded-md bg-primary px-3 text-sm text-primary-foreground hover:bg-primary/90">Add Another Plan</Link>}
         </>}
       />
+      {missingIds.length > 0 && (
+        <div role="alert" className="mb-5 rounded-lg border border-destructive/40 bg-card p-4 text-sm">
+          <p className="text-destructive">These selected plans are no longer available: {missingIds.join(", ")}</p>
+          <div className="mt-2 flex flex-wrap gap-2">{missingIds.map((id) => <button key={id} onClick={() => removePlan(id)} className="rounded border px-2 py-1 text-xs hover:bg-muted">Remove {id}</button>)}</div>
+        </div>
+      )}
       {selected.length < 2 && (
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-dashed bg-card p-4 text-sm">
-          <span className="text-muted-foreground">Select at least one more plan to compare them side by side.</span>
+          <span className="text-muted-foreground">Select another floor plan to compare.</span>
           <Link to="/floor-plans" className="font-medium text-primary hover:underline">Browse Floor Plans</Link>
         </div>
       )}
       <div className={cn("grid gap-4", selected.length === 2 && "md:grid-cols-2", selected.length === 3 && "md:grid-cols-2 xl:grid-cols-3", selected.length >= 4 && "md:grid-cols-2 xl:grid-cols-4")}>
         {selected.map((plan, index) => {
-          const view = viewById[plan.id] ?? "2d";
           return (
             <article key={plan.id} className="min-w-0 overflow-hidden rounded-lg border bg-card">
               <div className="grid-paper relative grid h-56 place-items-center border-b p-3">
-                {view === "2d" ? <PlanSvg plan={plan} compact showDimensions={false} showLabels={false} className="h-full w-full" /> : <Plan3DView plan={plan} className="h-full" />}
+                <PlanSvg plan={plan} compact showDimensions={false} showLabels={false} className="h-full w-full" />
                 <span className="absolute left-3 top-3 rounded bg-background/90 px-2 py-1 font-mono text-xs font-medium">Plan {String.fromCharCode(65 + index)}</span>
               </div>
               <div className="space-y-3 p-4">
                 <div className="flex flex-wrap items-center gap-2"><SourceBadge source={plan.source} /><span className="font-mono text-[11px] text-muted-foreground">{plan.id}</span></div>
                 <h2 className="font-display text-base font-semibold">{plan.name}</h2>
                 <div className="grid grid-cols-2 gap-y-1 text-xs text-muted-foreground">
-                  <span>BHK</span><span className="text-right font-medium text-foreground">{plan.bedrooms}</span>
+                  <span>BHK</span><span className="text-right font-medium text-foreground">{plan.bedrooms}{plan.bedrooms === 5 ? "+" : ""} BHK</span>
+                  <span>Bedrooms</span><span className="text-right font-medium text-foreground">{plan.bedrooms}</span>
                   <span>Bathrooms</span><span className="text-right font-medium text-foreground">{plan.bathrooms}</span>
                   <span>Plot</span><span className="text-right font-medium text-foreground">{plan.plotWidth} × {plan.plotLength} ft</span>
                   <span>Area</span><span className="text-right font-medium text-foreground">{Math.round(carpetArea(plan)).toLocaleString()} sq ft</span>
                 </div>
+                <div className="flex flex-wrap gap-1">{(Object.keys(plan.features) as FeatureKey[]).filter((key) => plan.features[key]).map((key) => <span key={key} className="rounded border px-1.5 py-0.5 text-[10px] text-muted-foreground">{FEATURE_LABELS[key]}</span>)}</div>
                 <div className="flex scroll-mb-40 flex-wrap gap-2 border-t pt-3">
-                  <button onClick={() => setViewById((current) => ({ ...current, [plan.id]: "2d" }))} className={cn("inline-flex h-8 items-center gap-1.5 rounded border px-2.5 text-xs", view === "2d" ? "border-primary text-primary" : "hover:bg-muted")}><Layers2 className="size-3.5" />View 2D</button>
-                  <button onClick={() => setViewById((current) => ({ ...current, [plan.id]: "3d" }))} className={cn("inline-flex h-8 items-center gap-1.5 rounded border px-2.5 text-xs", view === "3d" ? "border-primary text-primary" : "hover:bg-muted")}><Box className="size-3.5" />View 3D</button>
-                  <button onClick={() => actions.toggleCompare(plan.id)} className="ml-auto inline-flex h-8 items-center gap-1.5 rounded border px-2.5 text-xs text-muted-foreground hover:border-destructive hover:text-destructive"><Trash2 className="size-3.5" />Remove</button>
+                  <Link to="/floor-plans/$id/2d" params={{ id: plan.id }} className="inline-flex h-8 items-center rounded border px-2.5 text-xs hover:bg-muted">View 2D</Link>
+                  <Link to="/floor-plans/$id/3d" params={{ id: plan.id }} className="inline-flex h-8 items-center rounded border px-2.5 text-xs hover:bg-muted">View 3D</Link>
+                  <button onClick={() => removePlan(plan.id)} className="ml-auto inline-flex h-8 items-center gap-1.5 rounded border px-2.5 text-xs text-muted-foreground hover:border-destructive hover:text-destructive"><Trash2 className="size-3.5" />Remove</button>
                 </div>
               </div>
             </article>

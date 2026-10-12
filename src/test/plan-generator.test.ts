@@ -58,12 +58,20 @@ describe("structured plan generation", () => {
 
   it("limits comparison selections to four and prevents duplicates", () => {
     actions.clearCompare();
-    expect(actions.toggleCompare("plan-a")).toBe("added");
+    expect(actions.addCompare("plan-a")).toBe("added");
+    expect(actions.addCompare("plan-a")).toBe("already-selected");
+    expect(actions.addCompare("plan-b")).toBe("added");
+    expect(actions.addCompare("plan-c")).toBe("added");
+    expect(actions.addCompare("plan-d")).toBe("added");
+    expect(actions.addCompare("plan-e")).toBe("limit");
+
+    actions.removeCompare("plan-b");
+    expect(JSON.parse(actions.exportData()).compare).toEqual(["plan-a", "plan-c", "plan-d"]);
+    expect(actions.addCompare("plan-e")).toBe("added");
     expect(actions.toggleCompare("plan-a")).toBe("removed");
     expect(actions.toggleCompare("plan-a")).toBe("added");
-    expect(actions.toggleCompare("plan-b")).toBe("added");
-    expect(actions.toggleCompare("plan-c")).toBe("added");
-    expect(actions.toggleCompare("plan-d")).toBe("added");
-    expect(actions.toggleCompare("plan-e")).toBe("limit");
+    expect(JSON.parse(actions.exportData()).compare).toEqual(["plan-c", "plan-d", "plan-e", "plan-a"]);
+    actions.setCompare(["plan-c", "plan-c", "plan-a", "plan-e", "plan-d"]);
+    expect(JSON.parse(actions.exportData()).compare).toEqual(["plan-c", "plan-a", "plan-e", "plan-d"]);
   });
 });

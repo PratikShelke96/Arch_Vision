@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Bookmark, BookmarkCheck, Eye, GitCompare } from "lucide-react";
+import { Bookmark, BookmarkCheck, Check, Eye, Plus } from "lucide-react";
 import { PlanSvg } from "./PlanSvg";
 import { actions, useStore } from "@/lib/store";
 import { FEATURE_LABELS, carpetArea, plotArea, type FeatureKey, type FloorPlan } from "@/lib/plan/types";
@@ -27,13 +27,14 @@ export function PlanCard({ plan, rec }: { plan: FloorPlan; rec?: Recommendation 
         </Link>
         <button
           onClick={() => {
-            const result = actions.toggleCompare(plan.id);
-            if (result === "limit") toast.error("You can compare up to 4 plans. Remove a plan from the comparison tray first.");
+            const result = comparing ? (actions.removeCompare(plan.id), "removed") : actions.addCompare(plan.id);
+            if (result === "limit") toast.error("You can compare up to 4 floor plans.");
           }}
           aria-pressed={comparing}
+          aria-label={comparing ? "Selected for Compare" : "Select for Compare"}
           className={cn("absolute right-2 top-2 inline-flex h-8 items-center gap-1.5 rounded-md border bg-card/95 px-2.5 text-xs shadow-sm backdrop-blur hover:bg-card", comparing && "border-primary text-primary")}
         >
-          <GitCompare className="size-3.5" /> {comparing ? "Comparing" : "Compare"}
+          {comparing ? <Check className="size-3.5" /> : <Plus className="size-3.5" />} {comparing ? "Selected" : "Select for Compare"}
         </button>
       </div>
       <div className="flex flex-1 flex-col p-3">

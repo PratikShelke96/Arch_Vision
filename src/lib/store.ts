@@ -38,6 +38,7 @@ interface State {
 
 const KEY = "planforge.v1";
 const SAVED_KEY = "planforge_saved_plans";
+export const MAX_COMPARE_PLANS = 4;
 const EMPTY: State = {
   plans: [],
   saved: [],
@@ -145,9 +146,23 @@ export const actions = {
       set((s) => ({ ...s, compare: s.compare.filter((x) => x !== id) }));
       return "removed";
     }
-    if (state.compare.length >= 4) return "limit";
+    if (state.compare.length >= MAX_COMPARE_PLANS) return "limit";
     set((s) => ({ ...s, compare: [...s.compare, id] }));
     return "added";
+  },
+  addCompare(id: string): "added" | "already-selected" | "limit" {
+    load();
+    if (state.compare.includes(id)) return "already-selected";
+    if (state.compare.length >= MAX_COMPARE_PLANS) return "limit";
+    set((s) => ({ ...s, compare: [...s.compare, id] }));
+    return "added";
+  },
+  removeCompare(id: string) {
+    set((s) => ({ ...s, compare: s.compare.filter((x) => x !== id) }));
+  },
+  setCompare(ids: string[]) {
+    const uniqueIds = [...new Set(ids)].slice(0, MAX_COMPARE_PLANS);
+    set((s) => ({ ...s, compare: uniqueIds }));
   },
   clearCompare() {
     set((s) => ({ ...s, compare: [] }));
