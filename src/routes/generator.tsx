@@ -117,7 +117,7 @@ function makePlan(req: PlanRequirements, facing: FacingOption, staircase: Stairc
   do {
     id = `GEN-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
   } while (existingIds.has(id));
-  return { ...generated, id, source: "generated", staircaseType: req.staircaseType };
+  return { ...generated, id, source: "generated" };
 }
 
 function Generator() {
