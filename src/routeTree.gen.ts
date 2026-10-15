@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as GeneratorRouteImport } from './routes/generator'
 import { Route as PlannerRouteImport } from './routes/planner'
 import { Route as FloorPlansIndexRouteImport } from './routes/floor-plans.index'
 
@@ -22,6 +23,11 @@ const IndexRoute = IndexRouteImport.update({
 const DashboardRoute = DashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GeneratorRoute = GeneratorRouteImport.update({
+  id: '/generator',
+  path: '/generator',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlannerRoute = PlannerRouteImport.update({
@@ -38,12 +44,14 @@ const FloorPlansIndexRoute = FloorPlansIndexRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRoute
+  '/generator': typeof GeneratorRoute
   '/planner': typeof PlannerRoute
   '/floor-plans/': typeof FloorPlansIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRoute
+  '/generator': typeof GeneratorRoute
   '/planner': typeof PlannerRoute
   '/floor-plans': typeof FloorPlansIndexRoute
 }
@@ -51,20 +59,28 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRoute
+  '/generator': typeof GeneratorRoute
   '/planner': typeof PlannerRoute
   '/floor-plans/': typeof FloorPlansIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/dashboard' | '/planner' | '/floor-plans/'
+  fullPaths: '/' | '/dashboard' | '/generator' | '/planner' | '/floor-plans/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/dashboard' | '/planner' | '/floor-plans'
-  id: '__root__' | '/' | '/dashboard' | '/planner' | '/floor-plans/'
+  to: '/' | '/dashboard' | '/generator' | '/planner' | '/floor-plans'
+  id:
+    | '__root__'
+    | '/'
+    | '/dashboard'
+    | '/generator'
+    | '/planner'
+    | '/floor-plans/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DashboardRoute: typeof DashboardRoute
+  GeneratorRoute: typeof GeneratorRoute
   PlannerRoute: typeof PlannerRoute
   FloorPlansIndexRoute: typeof FloorPlansIndexRoute
 }
@@ -83,6 +99,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/generator': {
+      id: '/generator'
+      path: '/generator'
+      fullPath: '/generator'
+      preLoaderRoute: typeof GeneratorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/planner': {
@@ -105,6 +128,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DashboardRoute: DashboardRoute,
+  GeneratorRoute: GeneratorRoute,
   PlannerRoute: PlannerRoute,
   FloorPlansIndexRoute: FloorPlansIndexRoute,
 }
