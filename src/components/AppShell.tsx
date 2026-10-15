@@ -12,13 +12,6 @@ const NAV = [
   { to: "/planner", label: "Smart Planner", icon: Compass },
   { to: "/floor-plans", label: "Floor Plans", icon: LayoutGrid },
   { to: "/generator", label: "Generator", icon: Wand2 },
-  { to: "/compare", label: "Compare", icon: GitCompare },
-  { to: "/projects", label: "Projects", icon: FolderKanban },
-  { to: "/analytics", label: "Analytics", icon: BarChart3 },
-  { to: "/reports", label: "Reports", icon: FileText },
-  { to: "/dataset", label: "Dataset", icon: Database },
-  { to: "/settings", label: "Settings", icon: Settings },
-  { to: "/help", label: "Help", icon: BookOpen },
 ] as const;
 
 function GlobalSearch() {
@@ -42,7 +35,7 @@ function GlobalSearch() {
         onKeyDown={(e) => {
           if (e.key === "Enter" && hits[0]) { hits[0].go(); setQ(""); }
         }}
-        placeholder="Search plans by ID or name, projects…"
+        placeholder="Search plans by ID or name, projectsâ€¦"
         className="h-9 w-full rounded-md border bg-card pl-9 pr-3 text-sm outline-none focus:ring-2 focus:ring-ring/30"
       />
       {term && (
