@@ -5,7 +5,7 @@ import { sampleLibrary } from "@/lib/plan/library";
 import { seo } from "@/lib/seo";
 
 export const Route = createFileRoute("/")({
-  head: () => seo("Intelligent Floor Plan Recommendation & Generation", "Describe your plot and needs — PlanForge ranks matching floor plans, generates new ones, and lets you view them in 2D and 3D."),
+  head: () => seo("Intelligent Floor Plan Recommendation & Generation", "Describe your plot and needs — ArchVision ranks matching floor plans, generates new ones, and lets you view them in 2D and 3D."),
   component: Home,
 });
 
@@ -26,7 +26,7 @@ function Home() {
             <span className="size-1.5 rounded-full bg-success" /> {sampleLibrary().length} structured sample plans · generator ready
           </div>
           <h1 className="text-4xl font-semibold leading-[1.05] lg:text-6xl">Floor plans that fit your plot — and your life.</h1>
-          <p className="mt-5 max-w-lg text-lg text-muted-foreground">PlanForge recommends, generates and visualises residential layouts from your exact requirements. Every plan is real geometry you can measure, edit and walk through.</p>
+          <p className="mt-5 max-w-lg text-lg text-muted-foreground">ArchVision recommends, generates and visualises residential layouts from your exact requirements. Every plan is real geometry you can measure, edit and walk through.</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link to="/planner" className="inline-flex h-11 items-center gap-2 rounded-md bg-primary px-5 font-medium text-primary-foreground hover:bg-primary/90">
               Start Smart Planner <ArrowRight className="size-4" />

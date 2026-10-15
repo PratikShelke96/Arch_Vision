@@ -63,7 +63,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Sparkles className="size-4" />
           </div>
           <div>
-            <div className="font-display text-base font-semibold tracking-tight">PlanForge</div>
+            <div className="font-display text-base font-semibold tracking-tight">ArchVision</div>
             <div className="text-[10px] uppercase tracking-widest text-sidebar-foreground/60">Floor plan studio</div>
           </div>
         </Link>
@@ -82,7 +82,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="no-print sticky top-0 z-40 flex h-14 items-center gap-4 border-b bg-background/90 px-4 backdrop-blur lg:px-8">
-          <Link to="/" className="font-display font-semibold lg:hidden">PlanForge</Link>
+          <Link to="/" className="font-display font-semibold lg:hidden">ArchVision</Link>
           <GlobalSearch />
           <Link to="/planner" className="ml-auto hidden h-9 items-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 sm:inline-flex">
             <Compass className="size-4" /> Plan a home

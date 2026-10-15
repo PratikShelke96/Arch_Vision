@@ -68,7 +68,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "PlanForge — Intelligent Floor Plan Recommendation & Generation" },
+      { title: "ArchVision — Intelligent Floor Plan Recommendation & Generation" },
       { name: "description", content: "Find, generate, view in 2D/3D, edit and compare residential floor plans." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

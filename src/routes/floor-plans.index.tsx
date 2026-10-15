@@ -7,7 +7,7 @@ import { actions, useAllPlans, useStore } from "@/lib/store";
 import { seo } from "@/lib/seo";
 
 export const Route = createFileRoute("/floor-plans/")({
-  head: () => seo("Floor Plans", "Search and filter the PlanForge floor plan library by BHK, plot size, area and features."),
+  head: () => seo("Floor Plans", "Search and filter the ArchVision floor plan library by BHK, plot size, area and features."),
   component: FloorPlans,
 });
 
