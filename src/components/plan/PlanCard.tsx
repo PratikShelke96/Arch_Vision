@@ -16,7 +16,7 @@ export function PlanCard({ plan, rec }: { plan: FloorPlan; rec?: Recommendation 
   const comparing = useStore((s) => s.compare.includes(plan.id));
   const feats = (Object.keys(plan.features) as FeatureKey[]).filter((k) => plan.features[k]);
   return (
-    <div className="group flex flex-col overflow-hidden rounded-lg border bg-card transition-shadow hover:shadow-md">
+    <div className="av-plan-enter group flex flex-col overflow-hidden rounded-lg border bg-card transition-shadow hover:shadow-md">
       <Link to="/floor-plans/$id" params={{ id: plan.id }} className="grid-paper relative block aspect-[4/3] border-b p-3">
         <PlanSvg plan={plan} compact showDimensions={false} showLabels={false} className="h-full w-full" />
         {rec?.score != null && (

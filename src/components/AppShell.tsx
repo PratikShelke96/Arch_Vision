@@ -106,9 +106,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           <img
             src="/archvision-logo.png"
             alt="ArchVision logo"
-            className="h-10 w-auto max-w-24 object-contain"
+            className="av-logo-enter h-10 w-auto max-w-24 object-contain"
           />
-          <div>
+          <div className="av-logo-copy-enter">
             <div className="font-display text-base font-semibold tracking-tight">
               ArchVision
             </div>
@@ -153,7 +153,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <img
               src="/archvision-logo.png"
               alt="ArchVision logo"
-              className="h-9 w-auto max-w-24 object-contain"
+              className="av-logo-enter h-9 w-auto max-w-24 object-contain"
             />
           </Link>
 
