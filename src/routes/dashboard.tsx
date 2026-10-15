@@ -6,7 +6,7 @@ import { useAllPlans, useStore } from "@/lib/store";
 import { seo } from "@/lib/seo";
 
 export const Route = createFileRoute("/dashboard")({
-  head: () => seo("Dashboard", "Your PlanForge workspace: saved plans, generated layouts, projects and recent activity."),
+  head: () => seo("Dashboard", "Your ArchVision workspace: saved plans, generated layouts, projects and recent activity."),
   component: Dashboard,
 });
 
